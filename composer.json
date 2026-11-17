@@ -1,29 +1,41 @@
 {
     "name": "trellistechnologies/trellis-core",
-    "description": "Core logic for Trellis Web Platform",
+    "description": "Framework-agnostic core logic for the Trellis mesh: reputation, trust, gossip protocol, and permission matrices. Shared by trellis-control, trellis-node, and third-party mesh participants.",
     "type": "library",
+    "license": "proprietary",
     "authors": [
         {
             "name": "Bruce Flett"
         }
     ],
     "require": {
-        "php": "^8.1 || ^8.2 || ^8.3",
-        "laravel/framework": "^10.0 || ^11.0 || ^12.0 || ^13.0",
-        "web-auth/webauthn-lib": "^4.9 || ^5.0",
-        "nyholm/psr7": "^1.8",
-        "spomky-labs/cbor-php": "^1.0 || ^2.0 || ^3.0"
+        "php": "^8.3",
+        "psr/log": "^3.0",
+        "psr/clock": "^1.0"
+    },
+    "require-dev": {
+        "pestphp/pest": "^3.0 || ^4.0",
+        "phpunit/phpunit": "^11.0 || ^12.0"
+    },
+    "suggest": {
+        "web-auth/webauthn-lib": "Required only for the optional FIDO2/passkey verification helpers (^4.9 || ^5.0)",
+        "laravel/framework": "Required only for the optional TrellisServiceProvider bridge (^11.0 || ^12.0 || ^13.0)"
     },
     "autoload": {
         "psr-4": {
             "Trellis\\Core\\": "src/"
         }
     },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Trellis\\Core\\Infrastructure\\Modules\\TrellisServiceProvider"
-            ]
+    "autoload-dev": {
+        "psr-4": {
+            "Trellis\\Core\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
         }
     }
 }
