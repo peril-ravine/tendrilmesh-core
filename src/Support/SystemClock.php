@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Trellis\Core\Support;
+namespace TendrilMesh\Core\Support;
 
 use DateTimeImmutable;
 use Psr\Clock\ClockInterface;

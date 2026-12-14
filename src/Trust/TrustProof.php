@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Trellis\Core\Trust;
+namespace TendrilMesh\Core\Trust;
 
-use Trellis\Core\Support\SystemClock;
+use TendrilMesh\Core\Support\SystemClock;
 
 /**
  * Framework-agnostic trust proof generation + verification.

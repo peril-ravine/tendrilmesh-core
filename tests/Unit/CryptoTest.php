@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Trellis\Core\Gossip\GossipMessage;
-use Trellis\Core\Gossip\GossipValidator;
-use Trellis\Core\Reputation\ReputationToken;
-use Trellis\Core\Trust\TrustProof;
+use TendrilMesh\Core\Gossip\GossipMessage;
+use TendrilMesh\Core\Gossip\GossipValidator;
+use TendrilMesh\Core\Reputation\ReputationToken;
+use TendrilMesh\Core\Trust\TrustProof;
 
 // --- Reputation token ---
 

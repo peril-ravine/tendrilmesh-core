@@ -1,6 +1,6 @@
 {
-    "name": "trellistechnologies/trellis-core",
-    "description": "Framework-agnostic core logic for the Trellis mesh: reputation, trust, gossip protocol, and permission matrices. Shared by trellis-control, trellis-node, and third-party mesh participants.",
+    "name": "bramblebushlabs/tendrilmesh-core",
+    "description": "Framework-agnostic core logic for the TendrilMesh mesh: reputation, trust, gossip protocol, and permission matrices. Shared by tendrilmesh-control, tendrilmesh-node, and third-party mesh participants.",
     "type": "library",
     "license": "proprietary",
     "authors": [
@@ -19,16 +19,16 @@
     },
     "suggest": {
         "web-auth/webauthn-lib": "Required only for the optional FIDO2/passkey verification helpers (^4.9 || ^5.0)",
-        "laravel/framework": "Required only for the optional TrellisServiceProvider bridge (^11.0 || ^12.0 || ^13.0)"
+        "laravel/framework": "Required only for the optional TendrilMeshServiceProvider bridge (^11.0 || ^12.0 || ^13.0)"
     },
     "autoload": {
         "psr-4": {
-            "Trellis\\Core\\": "src/"
+            "TendrilMesh\\Core\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Trellis\\Core\\Tests\\": "tests/"
+            "TendrilMesh\\Core\\Tests\\": "tests/"
         }
     },
     "minimum-stability": "stable",

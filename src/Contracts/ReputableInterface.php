@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Trellis\Core\Contracts;
+namespace TendrilMesh\Core\Contracts;
 
 /**
  * A participant whose reputation can be scored.
  *
- * Trellis-control's User Eloquent model implements this so the framework-agnostic
+ * TendrilMesh-control's User Eloquent model implements this so the framework-agnostic
  * reputation logic can operate on it without knowing about Eloquent.
  */
 interface ReputableInterface

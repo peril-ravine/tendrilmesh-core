@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Trellis\Core\Gossip;
+namespace TendrilMesh\Core\Gossip;
 
 /**
  * Value object + constants for gossip protocol messages.

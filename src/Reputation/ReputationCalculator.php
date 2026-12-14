@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Trellis\Core\Reputation;
+namespace TendrilMesh\Core\Reputation;
 
-use Trellis\Core\Contracts\ReputableInterface;
+use TendrilMesh\Core\Contracts\ReputableInterface;
 
 /**
  * Pure reputation scoring math — no persistence, no framework.
  *
  * This is the canonical implementation of the trust formula from
- * docs/Specs/TrustSystem.md. trellis-control's TrustCalculatorService wraps
+ * docs/Specs/TrustSystem.md. tendrilmesh-control's TrustCalculatorService wraps
  * this and handles reading/writing the User model + history records.
  *
  * Formula:

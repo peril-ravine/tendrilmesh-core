@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Trellis\Core\Permissions;
+namespace TendrilMesh\Core\Permissions;
 
-use Trellis\Core\Contracts\GrantRepositoryInterface;
-use Trellis\Core\Contracts\PermissionSubjectInterface;
-use Trellis\Core\Contracts\ResourceInterface;
+use TendrilMesh\Core\Contracts\GrantRepositoryInterface;
+use TendrilMesh\Core\Contracts\PermissionSubjectInterface;
+use TendrilMesh\Core\Contracts\ResourceInterface;
 
 /**
  * Framework-agnostic Digital Commons permission matrix.

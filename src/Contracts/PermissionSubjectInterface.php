@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Trellis\Core\Contracts;
+namespace TendrilMesh\Core\Contracts;
 
 /**
  * The actor (user) side of a permission decision.

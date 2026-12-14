@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Trellis\Core\Gossip;
+namespace TendrilMesh\Core\Gossip;
 
-use Trellis\Core\Support\SystemClock;
+use TendrilMesh\Core\Support\SystemClock;
 
 /**
  * Framework-agnostic gossip message signing + validation.
@@ -74,10 +74,13 @@ final class GossipValidator
             }
         }
 
-        if (! empty($message['signature'])) {
-            if (! hash_equals($this->sign($message), (string) $message['signature'])) {
-                return $fail('Invalid message signature.');
-            }
+        // Signature is mandatory — an unsigned gossip message is
+        // unauthenticated and must never be processed. (Residual risk:
+        // the HMAC key is shared across the mesh, so a compromised node
+        // can still forge; per-peer keys are the follow-up.)
+        if (! is_string($message['signature'] ?? null) || $message['signature'] === ''
+            || ! hash_equals($this->sign($message), $message['signature'])) {
+            return $fail('Missing or invalid message signature.');
         }
 
         if ($message['type'] === GossipMessage::TYPE_REPUTATION_UPDATE) {

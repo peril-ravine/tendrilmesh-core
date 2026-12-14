@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Trellis\Core\Contracts\GrantRepositoryInterface;
-use Trellis\Core\Contracts\PermissionSubjectInterface;
-use Trellis\Core\Contracts\ResourceInterface;
-use Trellis\Core\Permissions\DigitalCommonsPolicy;
+use TendrilMesh\Core\Contracts\GrantRepositoryInterface;
+use TendrilMesh\Core\Contracts\PermissionSubjectInterface;
+use TendrilMesh\Core\Contracts\ResourceInterface;
+use TendrilMesh\Core\Permissions\DigitalCommonsPolicy;
 
 function fakeUser(int $id, bool $admin = false, bool $p2p = true): PermissionSubjectInterface
 {

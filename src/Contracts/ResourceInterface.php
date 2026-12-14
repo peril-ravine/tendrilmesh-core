@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Trellis\Core\Contracts;
+namespace TendrilMesh\Core\Contracts;
 
 /**
  * The resource side of a Digital Commons permission decision.

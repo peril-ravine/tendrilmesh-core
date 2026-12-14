@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Trellis\Core\Contracts\ReputableInterface;
-use Trellis\Core\Reputation\ReputationCalculator;
+use TendrilMesh\Core\Contracts\ReputableInterface;
+use TendrilMesh\Core\Reputation\ReputationCalculator;
 
 /** Minimal in-memory test double. */
 function fakeReputable(int $success, int $failed, float $uptime, int $contributions): ReputableInterface

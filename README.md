@@ -1,8 +1,36 @@
-# trellis-core
+# tendrilmesh-core
+Framework-agnostic PHP library for TendrilMesh mesh trust and P2P behavior.
+It contains reputation logic, trust proofs, gossip protocol types, permission
+matrices, and passkey verification helpers.
 
-Framework-agnostic core logic for the Trellis mesh: gossip protocol messages,
-reputation tokens, trust proofs, and permission policies. Shared by
-trellis-control, trellis-node, and site instances.
+## Requirements
 
-See the platform code guide for conventions and architecture:
-`/home/bruce/Documents/Trellis/04 PROJECTS/01 TRELLIS/docs/Manuals/Trellis-Code-Guide.md`
+- PHP 8.3+
+- Composer
+- PSR-3 logging and PSR-20 clock interfaces
+
+## Installation
+
+The package is normally consumed as a local path dependency by
+`tendrilmesh-control` and `tendrilmesh-node`.
+
+```bash
+composer install
+```
+
+Laravel integration is optional. A `TendrilMeshServiceProvider` bridge is available
+for Laravel 11, 12, and 13.
+
+## Testing
+
+```bash
+composer test
+```
+
+The test suite uses Pest/PHPUnit.
+
+## Documentation
+
+- [`TendrilMesh-Code-Guide.md`](../../docs/Manuals/TendrilMesh-Code-Guide.md)
+- [`P2PProtocol.md`](../../docs/Specs/P2PProtocol.md)
+- [`TrustSystem.md`](../../docs/Specs/TrustSystem.md)

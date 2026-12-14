@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Trellis\Core\Reputation;
+namespace TendrilMesh\Core\Reputation;
 
-use Trellis\Core\Support\SystemClock;
+use TendrilMesh\Core\Support\SystemClock;
 
 /**
  * Framework-agnostic reputation token generation + validation.
