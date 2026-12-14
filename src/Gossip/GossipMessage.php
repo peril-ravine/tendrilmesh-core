@@ -22,12 +22,17 @@ final class GossipMessage
     public const TYPE_RESOURCE_REQUEST = 'resource_request';
     public const TYPE_REPUTATION_UPDATE = 'reputation_update';
     public const TYPE_CONFIG_UPDATE = 'config_update';
+    public const TYPE_MAILBOX = 'mailbox';
+
+    /** Store-and-forward application mail default TTL (MeshRuntime §4.2). */
+    public const MAILBOX_TTL = 604800;
 
     public const TYPES = [
         self::TYPE_PEER_DISCOVERY,
         self::TYPE_RESOURCE_REQUEST,
         self::TYPE_REPUTATION_UPDATE,
         self::TYPE_CONFIG_UPDATE,
+        self::TYPE_MAILBOX,
     ];
 
     /**

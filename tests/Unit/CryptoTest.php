@@ -135,6 +135,29 @@ test('tampering with peer_sig breaks both signature layers', function () {
         ->and($v->validate($tampered)['valid'])->toBeFalse();
 });
 
+test('mailbox ttl allows multi-day store-and-forward but clamps forgery', function () {
+    $v = new GossipValidator('gossip-key');
+
+    // 2h-old message is dead under the default 1h TTL but alive under
+    // the mailbox 7d TTL.
+    $msg = GossipMessage::create(GossipMessage::TYPE_MAILBOX, 'p1', ['to' => 'x'], time() - 7200, 'mb1');
+    $msg['ttl'] = GossipMessage::MAILBOX_TTL;
+    $msg['signature'] = $v->sign($msg);
+    expect($v->validate($msg)['valid'])->toBeTrue();
+
+    // Same age under the default ttl is expired.
+    $shortLived = GossipMessage::create(GossipMessage::TYPE_MAILBOX, 'p1', ['to' => 'x'], time() - 7200, 'mb1b');
+    $shortLived['signature'] = $v->sign($shortLived);
+    expect($v->validate($shortLived)['valid'])->toBeFalse();
+
+    // A forged huge ttl is clamped to 30d — a 40-day-old message still dies.
+    $ancient = GossipMessage::create(GossipMessage::TYPE_MAILBOX, 'p1', [], time() - 3456000, 'mb2');
+    $ancient['ttl'] = 999999999;
+    $ancient['signature'] = $v->sign($ancient);
+    expect($v->validate($ancient)['valid'])->toBeFalse()
+        ->and($v->validate($ancient)['error'])->toContain('expired');
+});
+
 test('peer_sig is covered by the shared HMAC signature', function () {
     $key = PeerSigningKey::generate();
     $v = new GossipValidator('gossip-key');

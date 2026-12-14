@@ -132,9 +132,13 @@ final class GossipValidator
             return $fail("Unknown message type: {$message['type']}");
         }
 
+        // Per-class TTL: the envelope carries its own ttl (mailbox = 7d);
+        // clamp to sane bounds so a forged huge ttl can't immortalize
+        // replayable messages. Default remains GossipMessage::TTL.
+        $ttl = max(60, min((int) ($message['ttl'] ?? GossipMessage::TTL), 2592000));
         $age = abs($this->clock->timestamp() - (int) $message['timestamp']);
-        if ($age > GossipMessage::TTL) {
-            return $fail("Message expired (age {$age}s > TTL ".GossipMessage::TTL.'s)');
+        if ($age > $ttl) {
+            return $fail("Message expired (age {$age}s > TTL {$ttl}s)");
         }
 
         if ((int) $message['hop_count'] >= GossipMessage::MAX_HOPS) {
