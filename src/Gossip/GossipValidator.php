@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TendrilMesh\Core\Gossip;
 
+use TendrilMesh\Core\Identity\PeerSigningKey;
 use TendrilMesh\Core\Support\SystemClock;
 
 /**
@@ -26,10 +27,82 @@ final class GossipValidator
      */
     public function sign(array $message): string
     {
+        return hash_hmac('sha256', self::signingBytes($message), $this->signingKey);
+    }
+
+    /**
+     * Canonical bytes covered by the shared HMAC `signature` field.
+     * `peer_sig` is included — legacy validators compute over it too,
+     * which is what keeps dual-signed messages compatible.
+     *
+     * @param  array<string, mixed>  $message
+     */
+    public static function signingBytes(array $message): string
+    {
         unset($message['signature']);
         ksort($message);
 
-        return hash_hmac('sha256', json_encode($message, JSON_THROW_ON_ERROR), $this->signingKey);
+        return json_encode($message, JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Canonical bytes covered by the per-peer ed25519 `peer_sig`.
+     * Excludes signature fields AND hop_count: hop count is relay
+     * bookkeeping covered by the HMAC, while peer_sig authenticates
+     * the *origin* — a relay must not invalidate it by forwarding.
+     *
+     * @param  array<string, mixed>  $message
+     */
+    public static function peerSigningBytes(array $message): string
+    {
+        unset($message['signature'], $message['peer_sig'], $message['hop_count']);
+        ksort($message);
+
+        return json_encode($message, JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Build the `peer_sig` block for an outgoing message. Must be added
+     * BEFORE the HMAC `signature` is computed so the HMAC covers it.
+     *
+     * @param  array<string, mixed>  $message
+     * @return array{alg: string, key_id: string, sig: string}
+     */
+    public static function signPeer(PeerSigningKey $key, array $message): array
+    {
+        return [
+            'alg' => 'ed25519',
+            'key_id' => $key->keyId(),
+            'sig' => PeerSigningKey::base64UrlEncode($key->sign(self::peerSigningBytes($message))),
+        ];
+    }
+
+    /**
+     * Verify the `peer_sig` block on an incoming message. Cryptographic
+     * verification only — the key_id embeds the public key, so this
+     * proves key possession, NOT key ownership. Trust decisions belong
+     * to the caller's peer-trust model (MeshRuntime §5).
+     *
+     * @param  array<string, mixed>  $message
+     */
+    public static function verifyPeer(array $message): bool
+    {
+        $peerSig = $message['peer_sig'] ?? null;
+        if (! is_array($peerSig) || ($peerSig['alg'] ?? null) !== 'ed25519') {
+            return false;
+        }
+        $keyId = $peerSig['key_id'] ?? null;
+        $sig = $peerSig['sig'] ?? null;
+        if (! is_string($keyId) || ! is_string($sig)) {
+            return false;
+        }
+        $publicKey = PeerSigningKey::publicKeyFromKeyId($keyId);
+        $signature = PeerSigningKey::base64UrlDecode($sig);
+        if ($publicKey === null || $signature === null) {
+            return false;
+        }
+
+        return PeerSigningKey::verify(self::peerSigningBytes($message), $signature, $publicKey);
     }
 
     /**

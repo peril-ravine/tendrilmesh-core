@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use TendrilMesh\Core\Gossip\GossipMessage;
 use TendrilMesh\Core\Gossip\GossipValidator;
+use TendrilMesh\Core\Identity\PeerSigningKey;
 use TendrilMesh\Core\Reputation\ReputationToken;
 use TendrilMesh\Core\Trust\TrustProof;
 
@@ -98,4 +99,55 @@ test('gossip validator invokes the duplicate callback', function () {
     $result = $v->validate($msg, null, fn (string $id) => $id === 'dup-id');
     expect($result['valid'])->toBeFalse()
         ->and($result['error'])->toContain('Duplicate');
+});
+
+// --- Peer (ed25519) envelope signatures ---
+
+test('peer_sig verifies and survives relay hop increments', function () {
+    $key = PeerSigningKey::generate();
+    $v = new GossipValidator('gossip-key');
+    $msg = GossipMessage::create(GossipMessage::TYPE_PEER_DISCOVERY, 'p1', ['x' => 1], time(), 'id3');
+    $msg['peer_sig'] = GossipValidator::signPeer($key, $msg);
+    $msg['signature'] = $v->sign($msg);
+
+    expect(GossipValidator::verifyPeer($msg))->toBeTrue();
+
+    // Relay increments hop_count and re-signs only the shared HMAC —
+    // the origin's peer_sig must still verify.
+    $relayed = $msg;
+    $relayed['hop_count'] = 1;
+    $relayed['signature'] = $v->sign($relayed);
+    expect(GossipValidator::verifyPeer($relayed))->toBeTrue()
+        ->and($v->validate($relayed)['valid'])->toBeTrue();
+});
+
+test('tampering with peer_sig breaks both signature layers', function () {
+    $key = PeerSigningKey::generate();
+    $v = new GossipValidator('gossip-key');
+    $msg = GossipMessage::create(GossipMessage::TYPE_PEER_DISCOVERY, 'p1', [], time(), 'id4');
+    $msg['peer_sig'] = GossipValidator::signPeer($key, $msg);
+    $msg['signature'] = $v->sign($msg);
+
+    $tampered = $msg;
+    $tampered['peer_sig']['sig'] = PeerSigningKey::base64UrlEncode(str_repeat("\x00", 64));
+
+    expect(GossipValidator::verifyPeer($tampered))->toBeFalse()
+        ->and($v->validate($tampered)['valid'])->toBeFalse();
+});
+
+test('peer_sig is covered by the shared HMAC signature', function () {
+    $key = PeerSigningKey::generate();
+    $v = new GossipValidator('gossip-key');
+    $msg = GossipMessage::create(GossipMessage::TYPE_PEER_DISCOVERY, 'p1', [], time(), 'id5');
+    $msg['peer_sig'] = GossipValidator::signPeer($key, $msg);
+    $msg['signature'] = $v->sign($msg);
+
+    // Swapping in a *valid* peer_sig from another key must still fail
+    // HMAC validation — the shared signature covers the whole envelope.
+    $other = PeerSigningKey::generate();
+    $swapped = $msg;
+    $swapped['peer_sig'] = GossipValidator::signPeer($other, $swapped);
+
+    expect(GossipValidator::verifyPeer($swapped))->toBeTrue()
+        ->and($v->validate($swapped)['valid'])->toBeFalse();
 });
