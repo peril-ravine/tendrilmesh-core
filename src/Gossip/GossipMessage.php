@@ -23,9 +23,15 @@ final class GossipMessage
     public const TYPE_REPUTATION_UPDATE = 'reputation_update';
     public const TYPE_CONFIG_UPDATE = 'config_update';
     public const TYPE_MAILBOX = 'mailbox';
+    public const TYPE_STATE_SYNC = 'state_sync';
 
     /** Store-and-forward application mail default TTL (MeshRuntime §4.2). */
     public const MAILBOX_TTL = 604800;
+
+    /** State-sync batches are larger but still bounded — records carry
+     *  their own expiry, so the envelope TTL only needs to cover
+     *  store-and-forward across a partitioned mesh. */
+    public const STATE_SYNC_TTL = 86400;
 
     public const TYPES = [
         self::TYPE_PEER_DISCOVERY,
@@ -33,6 +39,7 @@ final class GossipMessage
         self::TYPE_REPUTATION_UPDATE,
         self::TYPE_CONFIG_UPDATE,
         self::TYPE_MAILBOX,
+        self::TYPE_STATE_SYNC,
     ];
 
     /**
