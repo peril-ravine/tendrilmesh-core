@@ -64,6 +64,20 @@ final class PeerBoxKey
     }
 
     /**
+     * Seal to an arbitrary raw 32-byte X25519 public key — used when the
+     * recipient's key is known by key id but we hold no keypair
+     * (e.g. sealing a mailbox body to a peer we only gossiped with).
+     */
+    public static function sealTo(string $plaintext, string $publicKey): string
+    {
+        if (strlen($publicKey) !== SODIUM_CRYPTO_BOX_PUBLICKEYBYTES) {
+            throw new RuntimeException('Invalid X25519 public key length');
+        }
+
+        return sodium_crypto_box_seal($plaintext, $publicKey);
+    }
+
+    /**
      * Open a sealed box addressed to this keypair.
      *
      * @throws RuntimeException on authentication failure
