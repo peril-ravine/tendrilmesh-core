@@ -49,6 +49,11 @@ final class PeerAttestation
             'exp' => $claims['exp'] ?? (($claims['iat'] ?? $now) + self::DEFAULT_TTL),
             'issuer' => $claims['issuer'] ?? ['kind' => 'self', 'key_id' => $issuerKey->keyId()],
         ];
+        // Optional extra claims (e.g. rotation: prev_signing key id +
+        // grace_until) are merged before signing so they're covered.
+        if (isset($claims['extra']) && is_array($claims['extra'])) {
+            $doc = array_merge($doc, $claims['extra']);
+        }
         $doc['sig'] = [
             'alg' => self::ALG,
             'key_id' => $issuerKey->keyId(),
