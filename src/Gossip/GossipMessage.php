@@ -24,6 +24,7 @@ final class GossipMessage
     public const TYPE_CONFIG_UPDATE = 'config_update';
     public const TYPE_MAILBOX = 'mailbox';
     public const TYPE_STATE_SYNC = 'state_sync';
+    public const TYPE_WORKLOAD = 'workload';
 
     /** Store-and-forward application mail default TTL (MeshRuntime §4.2). */
     public const MAILBOX_TTL = 604800;
@@ -33,6 +34,11 @@ final class GossipMessage
      *  store-and-forward across a partitioned mesh. */
     public const STATE_SYNC_TTL = 86400;
 
+    /** Workload offers are lease-bounded by their payload deadline;
+     *  the envelope TTL only needs to cover store-and-forward to the
+     *  executing peer (MeshRuntime §4.2 workload class). */
+    public const WORKLOAD_TTL = 86400;
+
     public const TYPES = [
         self::TYPE_PEER_DISCOVERY,
         self::TYPE_RESOURCE_REQUEST,
@@ -40,6 +46,7 @@ final class GossipMessage
         self::TYPE_CONFIG_UPDATE,
         self::TYPE_MAILBOX,
         self::TYPE_STATE_SYNC,
+        self::TYPE_WORKLOAD,
     ];
 
     /**
