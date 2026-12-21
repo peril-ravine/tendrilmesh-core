@@ -1,6 +1,11 @@
 {
     "name": "bramblebushlabs/tendrilmesh-core",
     "description": "Framework-agnostic core logic for the TendrilMesh mesh: reputation, trust, gossip protocol, and permission matrices. Shared by tendrilmesh-control, tendrilmesh-node, and third-party mesh participants.",
+    "homepage": "https://github.com/peril-ravine/tendrilmesh-core",
+    "support": {
+        "issues": "https://github.com/peril-ravine/tendrilmesh-core/issues",
+        "source": "https://github.com/peril-ravine/tendrilmesh-core"
+    },
     "type": "library",
     "license": "proprietary",
     "authors": [
