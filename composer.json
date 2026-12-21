@@ -7,7 +7,7 @@
         "source": "https://github.com/peril-ravine/tendrilmesh-core"
     },
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "authors": [
         {
             "name": "Bruce Flett"
