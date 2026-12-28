@@ -120,6 +120,52 @@ final class GossipValidator
         ?callable $reputationCheck = null,
         ?callable $duplicateCheck = null
     ): array {
+        $structural = $this->validateStructure($message, $reputationCheck);
+        if (! $structural['valid']) {
+            return $structural;
+        }
+
+        $signed = $this->validateSignature($message);
+        if (! $signed['valid']) {
+            return $signed;
+        }
+
+        return $this->validatePostSignature($message, $duplicateCheck);
+    }
+
+    /**
+     * Device-peer path (Xylem / Workstream S): same structural, witness,
+     * and dedup rules as {@see validate()} but WITHOUT the shared-HMAC
+     * `signature` requirement — device peers authenticate via `peer_sig`
+     * only. Callers must run peer_sig verification themselves.
+     *
+     * @param  array<string, mixed>  $message
+     * @return array{valid: bool, error: string|null}
+     */
+    public function validatePeerSigned(
+        array $message,
+        ?callable $reputationCheck = null,
+        ?callable $duplicateCheck = null
+    ): array {
+        $structural = $this->validateStructure($message, $reputationCheck);
+        if (! $structural['valid']) {
+            return $structural;
+        }
+
+        return $this->validatePostSignature($message, $duplicateCheck);
+    }
+
+    /**
+     * Non-signature envelope checks: required fields, known type,
+     * per-class TTL, hop ceiling, reputation token.
+     *
+     * @param  array<string, mixed>  $message
+     * @return array{valid: bool, error: string|null}
+     */
+    public function validateStructure(
+        array $message,
+        ?callable $reputationCheck = null
+    ): array {
         $fail = static fn (string $e): array => ['valid' => false, 'error' => $e];
 
         foreach (['type', 'message_id', 'timestamp', 'from_peer_id', 'hop_count', 'payload'] as $field) {
@@ -151,14 +197,41 @@ final class GossipValidator
             }
         }
 
-        // Signature is mandatory — an unsigned gossip message is
-        // unauthenticated and must never be processed. (Residual risk:
-        // the HMAC key is shared across the mesh, so a compromised node
-        // can still forge; per-peer keys are the follow-up.)
+        return ['valid' => true, 'error' => null];
+    }
+
+    /**
+     * Shared-HMAC `signature` check. Mandatory for node peers — an
+     * unsigned gossip message is unauthenticated and must never be
+     * processed.
+     *
+     * @param  array<string, mixed>  $message
+     * @return array{valid: bool, error: string|null}
+     */
+    public function validateSignature(array $message): array
+    {
+        $fail = static fn (string $e): array => ['valid' => false, 'error' => $e];
+
         if (! is_string($message['signature'] ?? null) || $message['signature'] === ''
             || ! hash_equals($this->sign($message), $message['signature'])) {
             return $fail('Missing or invalid message signature.');
         }
+
+        return ['valid' => true, 'error' => null];
+    }
+
+    /**
+     * Post-authentication checks: reputation-update witness rule and
+     * dedup. Shared by both the HMAC and peer-signed paths.
+     *
+     * @param  array<string, mixed>  $message
+     * @return array{valid: bool, error: string|null}
+     */
+    private function validatePostSignature(
+        array $message,
+        ?callable $duplicateCheck = null
+    ): array {
+        $fail = static fn (string $e): array => ['valid' => false, 'error' => $e];
 
         if ($message['type'] === GossipMessage::TYPE_REPUTATION_UPDATE) {
             $change = abs((float) ($message['payload']['reputation_change'] ?? 0));
